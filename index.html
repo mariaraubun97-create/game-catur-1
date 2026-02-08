@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catur Dua Pemain dengan Skor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 100%;
+            width: 100%;
+            padding: 10px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #ffcc00;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: #ddd;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+        
+        /* Skor */
+        .score-board {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .score-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .score-card.active {
+            border-color: #ffcc00;
+            background: rgba(255, 204, 0, 0.1);
+        }
+        
+        .player-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .player-name.white {
+            color: #f0d9b5;
+        }
+        
+        .player-name.black {
+            color: #b58863;
+        }
+        
+        .score-display {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 5px 0;
+            color: #ffcc00;
+        }
+        
+        .captured-score {
+            font-size: 0.9rem;
+            color: #aaa;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .captured-score span {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+        }
+        
+        /* Papan Catur */
+        .board-container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #8B4513;
+            overflow-x: auto;
+        }
+        
+        .chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            min-width: 320px;
+            max-width: 500px;
+            margin: 0 auto;
+            border: 3px solid #8B4513;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .square {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .square.light {
+            background-color: #f0d9b5;
+        }
+        
+        .square.dark {
+            background-color: #b58863;
+        }
+        
+        .square.selected {
+            background-color: rgba(255, 215, 0, 0.7) !important;
+        }
+        
+        .square.valid-move {
+            background-color: rgba(0, 255, 0, 0.4) !important;
+        }
+        
+        .square.capture-move::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 3px solid #ff3333;
+            border-radius: 50%;
+            box-sizing: border-box;
+        }
+        
+        .piece {
+            font-size: 1.8rem;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            z-index: 2;
+        }
+        
+        .piece.white {
+            color: white;
+            text-shadow: 1px 1px 2px black;
+        }
+        
+        .piece.black {
+            color: #222;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Kontrol */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+        
+        .btn-undo {
+            background: linear-gradient(to right, #f39c12, #e67e22);
+        }
+        
+        /* Pesan */
+        .message {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            border-left: 4px solid #ffcc00;
+            display: none;
+        }
+        
+        .message.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Statistik Game */
+        .game-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin-bottom: 3px;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffcc00;
+        }
+        
+        /* Instruksi */
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .instructions h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        /* Responsif untuk HP */
+        @media (min-width: 600px) {
+            .chessboard {
+                max-width: 450px;
+            }
+            
+            .piece {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .chessboard {
+                max-width: 500px;
+            }
+            
+            .piece {
+                font-size: 2.5rem;
+            }
+        }
+        
+        /* Modal Kemenangan */
+        .win-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .win-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+            border: 3px solid #ffcc00;
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+        }
+        
+        .win-content h2 {
+            color: #ffcc00;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .winner {
+            font-size: 2rem;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+        
+        .winner.white {
+            color: #f0d9b5;
+        }
+        
+        .winner.black {
+            color: #b58863;
+        }
+        
+        .score-summary {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+        
+        .score-summary div {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+        
+        /* Touch-friendly buttons */
+        .touch-controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .touch-btn {
+            padding: 12px 5px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            color: white;
+            font-size: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .touch-btn:active {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(0.95);
+        }
+        
+        .touch-btn i {
+            font-size: 1.3rem;
+        }
+        
+        .touch-btn span {
+            font-size: 0.75rem;
+        }
+        
+        /* Skor Bidak */
+        .piece-values {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .piece-value-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+        
+        .piece-value-item span {
+            font-size: 1.2rem;
+        }
+        
+        /* Leaderboard Sederhana */
+        .leaderboard {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .leaderboard h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 1rem;
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chess"></i> Catur Dua Pemain</h1>
+            <p class="subtitle">Mainkan bersama teman dan kumpulkan skor!</p>
+        </header>
+        
+        <div class="game-area">
+            <div class="score-board">
+                <div class="score-card active" id="player-white-card">
+                    <div class="player-name white">
+                        <i class="fas fa-chess-king"></i> Putih
+                    </div>
+                    <div class="score-display" id="white-score">0</div>
+                    <div class="captured-score">
+                        <span id="white-captured-count">0 bidak</span>
+                        <span id="white-total-value">0 pts</span>
+                    </div>
+                </div>
+                
+                <div class="score-card" id="player-black-card">
+                    <div class="player-name black">
+                        <i class="fas fa-chess-king"></i> Hitam
+                    </div>
+                    <div class="score-display" id="black-score">0</div>
+                    <div class="captured-score">
+                        <span id="black-captured-count">0 bidak</span>
+                        <span id="black-total-value">0 pts</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="piece-values">
+                <div class="piece-value-item"><span>♟</span> = 1 pt</div>
+                <div class="piece-value-item"><span>♞♝</span> = 3 pt</div>
+                <div class="piece-value-item"><span>♜</span> = 5 pt</div>
+                <div class="piece-value-item"><span>♛</span> = 9 pt</div>
+                <div class="piece-value-item"><span>♚</span> = ∞</div>
+            </div>
+            
+            <div class="board-container">
+                <div class="chessboard" id="chessboard">
+                    <!-- Papan catur akan dibuat dengan JavaScript -->
+                </div>
+            </div>
+            
+            <div class="game-stats">
+                <div class="stat-item">
+                    <div class="stat-label">Giliran</div>
+                    <div class="stat-value" id="current-turn">Putih</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Langkah</div>
+                    <div class="stat-value" id="move-count">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Waktu</div>
+                    <div class="stat-value" id="game-time">00:00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Skor Total</div>
+                    <div class="stat-value" id="total-score">0</div>
+                </div>
+            </div>
+            
+            <div class="touch-controls">
+                <div class="touch-btn" id="undo-btn">
+                    <i class="fas fa-undo"></i>
+                    <span>Undo</span>
+                </div>
+                <div class="touch-btn" id="hint-btn">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Hint</span>
+                </div>
+                <div class="touch-btn" id="reset-btn">
+                    <i class="fas fa-redo"></i>
+                    <span>Reset</span>
+                </div>
+                <div class="touch-btn" id="score-btn">
+                    <i class="fas fa-star"></i>
+                    <span>Skor</span>
+                </div>
+            </div>
+            
+            <div class="message" id="game-message">
+                Game dimulai! Giliran Putih.
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-hand-point-up"></i> Cara Main:</h3>
+            <ul>
+                <li><strong>Sentuh bidakmu</strong> untuk memilihnya</li>
+                <li><strong>Sentuh kotak hijau</strong> untuk bergerak</li>
+                <li><strong>Kotak merah</strong> = tangkap bidak lawan</li>
+                <li><strong>Skor:</strong> Pion=1, Kuda/Gajah=3, Benteng=5, Menteri=9, Raja=∞</li>
+                <li>Tangkap Raja untuk menang (100 poin bonus)</li>
+            </ul>
+        </div>
+        
+        <div class="leaderboard" id="leaderboard">
+            <h3><i class="fas fa-trophy"></i> Statistik Game</h3>
+            <div class="leaderboard-item">
+                <span>Total Game:</span>
+                <span id="total-games">0</span>
+            </div>
+            <div class="leaderboard-item">
+                <span>Putih Menang:</span>
+                <span id="white-wins">0</span>
+            </div>
+            <div class="leaderboard-item">
+                <span>Hitam Menang:</span>
+                <span id="black-wins">0</span>
+            </div>
+            <div class="leaderboard-item">
+                <span>Skor Tertinggi:</span>
+                <span id="high-score">0</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="win-modal" id="win-modal">
+        <div class="win-content">
+            <h2><i class="fas fa-trophy"></i> Permainan Selesai!</h2>
+            <div class="winner" id="winner-text">Putih Menang!</div>
+            
+            <div class="score-summary">
+                <div>
+                    <span>Skor Putih:</span>
+                    <span id="final-white-score">0</span>
+                </div>
+                <div>
+                    <span>Skor Hitam:</span>
+                    <span id="final-black-score">0</span>
+                </div>
+                <div>
+                    <span>Bonus Menang:</span>
+                    <span>+100</span>
+                </div>
+                <div style="border-top: 1px solid #ffcc00; padding-top: 5px; margin-top: 5px;">
+                    <span><strong>Total:</strong></span>
+                    <span id="final-total-score">0</span>
+                </div>
+            </div>
+            
+            <button style="margin-top: 15px; width: 100%; padding: 12px;" id="play-again-btn">
+                <i class="fas fa-play-circle"></i> Main Lagi
+            </button>
+            <button style="margin-top: 10px; width: 100%; padding: 12px; background: linear-gradient(to right, #9b59b6, #8e44ad);" id="new-game-btn">
+                <i class="fas fa-plus-circle"></i> Game Baru
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variabel game
+            let board = [];
+            let selectedSquare = null;
+            let validMoves = [];
+            let currentPlayer = 'white';
+            let moveHistory = [];
+            let gameActive = true;
+            let gameStartTime = Date.now();
+            let gameTimer;
+            
+            // Sistem Skor
+            let scores = {
+                white: 0,
+                black: 0
+            };
+            
+            let capturedPieces = {
+                white: [],
+                black: []
+            };
+            
+            let pieceValues = {
+                'p': 1,  // pion hitam
+                'P': 1,  // pion putih
+                'n': 3,  // kuda hitam
+                'N': 3,  // kuda putih
+                'b': 3,  // gajah hitam
+                'B': 3,  // gajah putih
+                'r': 5,  // benteng hitam
+                'R': 5,  // benteng putih
+                'q': 9,  // menteri hitam
+                'Q': 9,  // menteri putih
+                'k': 100, // raja hitam (bonus besar)
+                'K': 100  // raja putih (bonus besar)
+            };
+            
+            // Statistik
+            let gameStats = {
+                totalGames: 0,
+                whiteWins: 0,
+                blackWins: 0,
+                highScore: 0
+            };
+            
+            // Elemen DOM
+            const chessboard = document.getElementById('chessboard');
+            const whiteScoreEl = document.getElementById('white-score');
+            const blackScoreEl = document.getElementById('black-score');
+            const whiteCapturedCount = document.getElementById('white-captured-count');
+            const blackCapturedCount = document.getElementById('black-captured-count');
+            const whiteTotalValue = document.getElementById('white-total-value');
+            const blackTotalValue = document.getElementById('black-total-value');
+            const currentTurnEl = document.getElementById('current-turn');
+            const moveCountEl = document.getElementById('move-count');
+            const gameTimeEl = document.getElementById('game-time');
+            const totalScoreEl = document.getElementById('total-score');
+            const gameMessage = document.getElementById('game-message');
+            const winModal = document.getElementById('win-modal');
+            const winnerText = document.getElementById('winner-text');
+            const finalWhiteScore = document.getElementById('final-white-score');
+            const finalBlackScore = document.getElementById('final-black-score');
+            const finalTotalScore = document.getElementById('final-total-score');
+            
+            // Statistik
+            const totalGamesEl = document.getElementById('total-games');
+            const whiteWinsEl = document.getElementById('white-wins');
+            const blackWinsEl = document.getElementById('black-wins');
+            const highScoreEl = document.getElementById('high-score');
+            
+            // Inisialisasi papan catur
+            function initBoard() {
+                // Posisi awal catur standar
+                board = [
+                    ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+                    ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+                    ['', '', '', '', '', '', '', ''],
+                    ['', '', '', '', '', '', '', ''],
+                    ['', '', '', '', '', '', '', ''],
+                    ['', '', '', '', '', '', '', ''],
+                    ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+                    ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
+                ];
+                
+                // Reset variabel
+                selectedSquare = null;
+                validMoves = [];
+                currentPlayer = 'white';
+                moveHistory = [];
+                gameActive = true;
+                gameStartTime = Date.now();
+                
+                // Reset skor untuk game ini
+                scores = { white: 0, black: 0 };
+                capturedPieces = { white: [], black: [] };
+                
+                renderBoard();
+                resetSelection();
+                updateScores();
+                updatePlayerTurn();
+                updateGameStats();
+                startGameTimer();
+                
+                showMessage("Game dimulai! Giliran Putih.");
+                winModal.style.display = 'none';
+            }
+            
+            // Render papan catur
+            function renderBoard() {
+                chessboard.innerHTML = '';
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const square = document.createElement('div');
+                        const isLight = (row + col) % 2 === 0;
+                        square.className = `square ${isLight ? 'light' : 'dark'}`;
+                        square.dataset.row = row;
+                        square.dataset.col = col;
+                        
+                        // Tambahkan piece jika ada
+                        const piece = board[row][col];
+                        if (piece) {
+                            const pieceElement = document.createElement('div');
+                            const isWhite = piece === piece.toUpperCase();
+                            pieceElement.className = `piece ${isWhite ? 'white' : 'black'}`;
+                            pieceElement.textContent = getPieceSymbol(piece);
+                            pieceElement.dataset.row = row;
+                            pieceElement.dataset.col = col;
+                            square.appendChild(pieceElement);
+                        }
+                        
+                        // Event listener untuk sentuhan/klick
+                        square.addEventListener('click', () => handleSquareClick(row, col));
+                        
+                        chessboard.appendChild(square);
+                    }
+                }
+            }
+            
+            // Handle klik pada kotak
+            function handleSquareClick(row, col) {
+                if (!gameActive) return;
+                
+                const piece = board[row][col];
+                
+                // Jika sudah memilih bidak sebelumnya
+                if (selectedSquare) {
+                    const [selectedRow, selectedCol] = selectedSquare;
+                    
+                    // Cek apakah klik di kotak yang valid
+                    if (isValidMove(selectedRow, selectedCol, row, col)) {
+                        // Pindahkan bidak
+                        movePiece(selectedRow, selectedCol, row, col);
+                        resetSelection();
+                    } 
+                    // Jika klik bidak yang sama, batalkan pilihan
+                    else if (selectedRow === row && selectedCol === col) {
+                        resetSelection();
+                    }
+                    // Jika klik bidak milik sendiri yang lain
+                    else if (piece && isOwnPiece(piece)) {
+                        selectPiece(row, col);
+                    }
+                    // Jika klik tempat lain
+                    else {
+                        resetSelection();
+                    }
+                } 
+                // Jika belum memilih bidak
+                else {
+                    // Jika ada bidak dan milik pemain yang sedang giliran
+                    if (piece && isOwnPiece(piece)) {
+                        selectPiece(row, col);
+                    }
+                }
+            }
+            
+            // Pilih bidak
+            function selectPiece(row, col) {
+                resetSelection();
+                selectedSquare = [row, col];
+                
+                // Highlight kotak yang dipilih
+                const square = getSquareElement(row, col);
+                square.classList.add('selected');
+                
+                // Tampilkan langkah yang valid
+                validMoves = getValidMoves(row, col);
+                validMoves.forEach(([moveRow, moveCol, isCapture]) => {
+                    const moveSquare = getSquareElement(moveRow, moveCol);
+                    if (isCapture) {
+                        moveSquare.classList.add('capture-move');
+                    } else {
+                        moveSquare.classList.add('valid-move');
+                    }
+                });
+                
+                const pieceName = getPieceName(board[row][col]);
+                showMessage(`${pieceName} dipilih. Pilih kotak tujuan.`);
+            }
+            
+            // Reset pilihan
+            function resetSelection() {
+                if (selectedSquare) {
+                    const [row, col] = selectedSquare;
+                    const square = getSquareElement(row, col);
+                    square.classList.remove('selected');
+                }
+                
+                // Hapus semua highlight langkah valid
+                document.querySelectorAll('.valid-move, .capture-move').forEach(square => {
+                    square.classList.remove('valid-move');
+                    square.classList.remove('capture-move');
+                });
+                
+                selectedSquare = null;
+                validMoves = [];
+            }
+            
+            // Dapatkan langkah valid untuk bidak
+            function getValidMoves(row, col) {
+                const piece = board[row][col];
+                const moves = [];
+                const isWhite = piece === piece.toUpperCase();
+                
+                // Dapatkan tipe bidak
+                const pieceType = piece.toLowerCase();
+                
+                switch(pieceType) {
+                    case 'p': // Pion
+                        const direction = isWhite ? -1 : 1;
+                        const startRow = isWhite ? 6 : 1;
+                        
+                        // Maju 1 langkah
+                        if (isEmpty(row + direction, col)) {
+                            moves.push([row + direction, col, false]);
+                            
+                            // Maju 2 langkah dari posisi awal
+                            if (row === startRow && isEmpty(row + 2 * direction, col)) {
+                                moves.push([row + 2 * direction, col, false]);
+                            }
+                        }
+                        
+                        // Tangkapan diagonal
+                        if (isOpponentPiece(row + direction, col - 1, isWhite)) {
+                            moves.push([row + direction, col - 1, true]);
+                        }
+                        if (isOpponentPiece(row + direction, col + 1, isWhite)) {
+                            moves.push([row + direction, col + 1, true]);
+                        }
+                        break;
+                        
+                    case 'r': // Benteng
+                        addStraightMoves(moves, row, col, isWhite);
+                        break;
+                        
+                    case 'n': // Kuda
+                        const knightMoves = [
+                            [-2, -1], [-2, 1],
+                            [-1, -2], [-1, 2],
+                            [1, -2], [1, 2],
+                            [2, -1], [2, 1]
+                        ];
+                        
+                        knightMoves.forEach(([dr, dc]) => {
+                            const newRow = row + dr;
+                            const newCol = col + dc;
+                            if (isInBoard(newRow, newCol)) {
+                                if (isEmpty(newRow, newCol)) {
+                                    moves.push([newRow, newCol, false]);
+                                } else if (isOpponentPiece(newRow, newCol, isWhite)) {
+                                    moves.push([newRow, newCol, true]);
+                                }
+                            }
+                        });
+                        break;
+                        
+                    case 'b': // Gajah
+                        addDiagonalMoves(moves, row, col, isWhite);
+                        break;
+                        
+                    case 'q': // Menteri
+                        addStraightMoves(moves, row, col, isWhite);
+                        addDiagonalMoves(moves, row, col, isWhite);
+                        break;
+                        
+                    case 'k': // Raja
+                        const kingMoves = [
+                            [-1, -1], [-1, 0], [-1, 1],
+                            [0, -1], [0, 1],
+                            [1, -1], [1, 0], [1, 1]
+                        ];
+                        
+                        kingMoves.forEach(([dr, dc]) => {
+                            const newRow = row + dr;
+                            const newCol = col + dc;
+                            if (isInBoard(newRow, newCol)) {
+                                if (isEmpty(newRow, newCol)) {
+                                    moves.push([newRow, newCol, false]);
+                                } else if (isOpponentPiece(newRow, newCol, isWhite)) {
+                                    moves.push([newRow, newCol, true]);
+                                }
+                            }
+                        });
+                        break;
+                }
+                
+                return moves;
+            }
+            
+            // Tambahkan gerakan lurus (benteng & menteri)
+            function addStraightMoves(moves, row, col, isWhite) {
+                const directions = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                
+                directions.forEach(([dr, dc]) => {
+                    let r = row + dr;
+                    let c = col + dc;
+                    
+                    while (isInBoard(r, c) && isEmpty(r, c)) {
+                        moves.push([r, c, false]);
+                        r += dr;
+                        c += dc;
+                    }
+                    
+                    if (isInBoard(r, c) && isOpponentPiece(r, c, isWhite)) {
+                        moves.push([r, c, true]);
+                    }
+                });
+            }
+            
+            // Tambahkan gerakan diagonal (gajah & menteri)
+            function addDiagonalMoves(moves, row, col, isWhite) {
+                const directions = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+                
+                directions.forEach(([dr, dc]) => {
+                    let r = row + dr;
+                    let c = col + dc;
+                    
+                    while (isInBoard(r, c) && isEmpty(r, c)) {
+                        moves.push([r, c, false]);
+                        r += dr;
+                        c += dc;
+                    }
+                    
+                    if (isInBoard(r, c) && isOpponentPiece(r, c, isWhite)) {
+                        moves.push([r, c, true]);
+                    }
+                });
+            }
+            
+            // Cek apakah langkah valid
+            function isValidMove(fromRow, fromCol, toRow, toCol) {
+                return validMoves.some(([r, c]) => r === toRow && c === toCol);
+            }
+            
+            // Pindahkan bidak
+            function movePiece(fromRow, fromCol, toRow, toCol) {
+                const piece = board[fromRow][fromCol];
+                const capturedPiece = board[toRow][toCol];
+                
+                // Jika ada bidak yang ditangkap, tambahkan skor
+                if (capturedPiece) {
+                    const captorIsWhite = piece === piece.toUpperCase();
+                    const pieceValue = pieceValues[capturedPiece] || 0;
+                    
+                    if (captorIsWhite) {
+                        scores.white += pieceValue;
+                        capturedPieces.white.push(capturedPiece);
+                    } else {
+                        scores.black += pieceValue;
+                        capturedPieces.black.push(capturedPiece);
+                    }
+                    
+                    // Bonus untuk menangkap raja
+                    if (capturedPiece.toLowerCase() === 'k') {
+                        scores[captorIsWhite ? 'white' : 'black'] += 100; // Bonus besar
+                    }
+                }
+                
+                // Simpan ke history
+                moveHistory.push({
+                    from: [fromRow, fromCol],
+                    to: [toRow, toCol],
+                    piece: piece,
+                    captured: capturedPiece
+                });
+                
+                // Pindahkan bidak
+                board[toRow][toCol] = piece;
+                board[fromRow][fromCol] = '';
+                
+                // Cek promosi pion
+                if ((piece.toLowerCase() === 'p') && (toRow === 0 || toRow === 7)) {
+                    board[toRow][toCol] = piece === 'P' ? 'Q' : 'q';
+                }
+                
+                // Ganti giliran
+                currentPlayer = currentPlayer === 'white' ? 'black' : 'white';
+                
+                // Render ulang papan
+                renderBoard();
+                
+                // Update skor dan tampilan
+                updateScores();
+                updatePlayerTurn();
+                
+                // Cek skakmat
+                checkGameStatus();
+                
+                // Tampilkan pesan
+                const pieceName = getPieceName(piece);
+                if (capturedPiece) {
+                    const capturedName = getPieceName(capturedPiece);
+                    const pieceValue = pieceValues[capturedPiece] || 0;
+                    showMessage(`${pieceName} menangkap ${capturedName}! +${pieceValue} poin!`);
+                } else {
+                    showMessage(`${pieceName} bergerak. Giliran ${currentPlayer === 'white' ? 'Putih' : 'Hitam'}.`);
+                }
+            }
+            
+            // Update skor
+            function updateScores() {
+                // Update skor
+                whiteScoreEl.textContent = scores.white;
+                blackScoreEl.textContent = scores.black;
+                
+                // Update jumlah bidak yang ditangkap
+                whiteCapturedCount.textContent = `${capturedPieces.white.length} bidak`;
+                blackCapturedCount.textContent = `${capturedPieces.black.length} bidak`;
+                
+                // Hitung total nilai bidak yang ditangkap
+                const whiteValue = capturedPieces.white.reduce((sum, piece) => sum + (pieceValues[piece] || 0), 0);
+                const blackValue = capturedPieces.black.reduce((sum, piece) => sum + (pieceValues[piece] || 0), 0);
+                
+                whiteTotalValue.textContent = `${whiteValue} pts`;
+                blackTotalValue.textContent = `${blackValue} pts`;
+                
+                // Update total skor
+                totalScoreEl.textContent = scores.white + scores.black;
+                
+                // Update kartu pemain yang aktif
+                document.getElementById('player-white-card').classList.toggle('active', currentPlayer === 'white');
+                document.getElementById('player-black-card').classList.toggle('active', currentPlayer === 'black');
+            }
+            
+            // Update giliran pemain
+            function updatePlayerTurn() {
+                currentTurnEl.textContent = currentPlayer === 'white' ? 'Putih' : 'Hitam';
+                moveCountEl.textContent = moveHistory.length;
+            }
+            
+            // Cek status game
+            function checkGameStatus() {
+                // Cek apakah raja masih ada
+                let whiteKing = false;
+                let blackKing = false;
+                
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece === 'K') whiteKing = true;
+                        if (piece === 'k') blackKing = true;
+                    }
+                }
+                
+                if (!whiteKing) {
+                    endGame('black');
+                } else if (!blackKing) {
+                    endGame('white');
+                }
+            }
+            
+            // Akhiri game
+            function endGame(winner) {
+                gameActive = false;
+                clearInterval(gameTimer);
+                
+                // Tambahkan bonus kemenangan
+                scores[winner] += 100;
+                updateScores();
+                
+                // Update statistik
+                gameStats.totalGames++;
+                if (winner === 'white') {
+                    gameStats.whiteWins++;
+                } else {
+                    gameStats.blackWins++;
+                }
+                
+                // Cek skor tertinggi
+                const winnerScore = scores[winner];
+                if (winnerScore > gameStats.highScore) {
+                    gameStats.highScore = winnerScore;
+                }
+                
+                // Update tampilan statistik
+                updateGameStats();
+                
+                // Tampilkan modal kemenangan
+                winnerText.textContent = `${winner === 'white' ? 'Putih' : 'Hitam'} Menang!`;
+                winnerText.className = `winner ${winner}`;
+                finalWhiteScore.textContent = scores.white;
+                finalBlackScore.textContent = scores.black;
+                finalTotalScore.textContent = scores.white + scores.black;
+                winModal.style.display = 'flex';
+                
+                showMessage(`Permainan selesai! ${winner === 'white' ? 'Putih' : 'Hitam'} menang dengan ${scores[winner]} poin!`);
+            }
+            
+            // Update statistik game
+            function updateGameStats() {
+                totalGamesEl.textContent = gameStats.totalGames;
+                whiteWinsEl.textContent = gameStats.whiteWins;
+                blackWinsEl.textContent = gameStats.blackWins;
+                highScoreEl.textContent = gameStats.highScore;
+            }
+            
+            // Timer game
+            function startGameTimer() {
+                clearInterval(gameTimer);
+                updateGameTime();
+                
+                gameTimer = setInterval(() => {
+                    updateGameTime();
+                }, 1000);
+            }
+            
+            function updateGameTime() {
+                const elapsedSeconds = Math.floor((Date.now() - gameStartTime) / 1000);
+                const minutes = Math.floor(elapsedSeconds / 60);
+                const seconds = elapsedSeconds % 60;
+                gameTimeEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            // Helper functions
+            function getSquareElement(row, col) {
+                return document.querySelector(`.square[data-row="${row}"][data-col="${col}"]`);
+            }
+            
+            function isInBoard(row, col) {
+                return row >= 0 && row < 8 && col >= 0 && col < 8;
+            }
+            
+            function isEmpty(row, col) {
+                return isInBoard(row, col) && board[row][col] === '';
+            }
+            
+            function isOwnPiece(piece) {
+                const isWhite = piece === piece.toUpperCase();
+                return (currentPlayer === 'white' && isWhite) || (currentPlayer === 'black' && !isWhite);
+            }
+            
+            function isOpponentPiece(row, col, isWhite) {
+                if (!isInBoard(row, col)) return false;
+                const piece = board[row][col];
+                if (!piece) return false;
+                
+                const pieceIsWhite = piece === piece.toUpperCase();
+                return (isWhite && !pieceIsWhite) || (!isWhite && pieceIsWhite);
+            }
+            
+            function getPieceSymbol(piece) {
+                const symbols = {
+                    'K': '♔', 'Q': '♕', 'R': '♖', 'B': '♗', 'N': '♘', 'P': '♙',
+                    'k': '♚', 'q': '♛', 'r': '♜', 'b': '♝', 'n': '♞', 'p': '♟'
+                };
+                return symbols[piece] || piece;
+            }
+            
+            function getPieceName(piece) {
+                const names = {
+                    'K': 'Raja Putih', 'Q': 'Menteri Putih', 'R': 'Benteng Putih', 
+                    'B': 'Gajah Putih', 'N': 'Kuda Putih', 'P': 'Pion Putih',
+                    'k': 'Raja Hitam', 'q': 'Menteri Hitam', 'r': 'Benteng Hitam',
+                    'b': 'Gajah Hitam', 'n': 'Kuda Hitam', 'p': 'Pion Hitam'
+                };
+                return names[piece] || 'Bidak';
+            }
+            
+            // Tampilkan pesan
+            function showMessage(text) {
+                gameMessage.textContent = text;
+                gameMessage.classList.add('show');
+                
+                setTimeout(() => {
+                    gameMessage.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Undo move
+            function undoMove() {
+                if (moveHistory.length === 0 || !gameActive) return;
+                
+                const lastMove = moveHistory.pop();
+                const { from, to, piece, captured } = lastMove;
+                
+                // Jika ada bidak yang ditangkap, kurangi skor
+                if (captured) {
+                    const captorIsWhite = piece === piece.toUpperCase();
+                    const pieceValue = pieceValues[captured] || 0;
+                    
+                    if (captorIsWhite) {
+                        scores.white -= pieceValue;
+                        capturedPieces.white.pop();
+                    } else {
+                        scores.black -= pieceValue;
+                        capturedPieces.black.pop();
+                    }
+                    
+                    // Kurangi bonus raja jika ada
+                    if (captured.toLowerCase() === 'k') {
+                        scores[captorIsWhite ? 'white' : 'black'] -= 100;
+                    }
+                }
+                
+                // Kembalikan bidak ke posisi awal
+                board[from[0]][from[1]] = piece;
+                board[to[0]][to[1]] = captured || '';
+                
+                // Kembalikan giliran
+                currentPlayer = currentPlayer === 'white' ? 'black' : 'white';
+                
+                // Render ulang dan update skor
+                renderBoard();
+                updateScores();
+                updatePlayerTurn();
+                resetSelection();
+                
+                showMessage("Langkah diurungkan.");
+            }
+            
+            // Beri hint
+            function giveHint() {
+                if (!gameActive || selectedSquare) return;
+                
+                // Cari bidak yang bisa bergerak
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece && isOwnPiece(piece)) {
+                            const moves = getValidMoves(row, col);
+                            if (moves.length > 0) {
+                                selectPiece(row, col);
+                                showMessage("Coba gerakkan bidak ini!");
+                                return;
+                            }
+                        }
+                    }
+                }
+                
+                showMessage("Tidak ada langkah yang mungkin.");
+            }
+            
+            // Reset game
+            function resetGame() {
+                initBoard();
+                moveHistory = [];
+                showMessage("Game direset! Putih mulai.");
+            }
+            
+            // Tampilkan detail skor
+            function showScoreDetails() {
+                let scoreDetails = `Skor Detail:\n`;
+                scoreDetails += `Putih: ${scores.white} poin\n`;
+                scoreDetails += `  - Bidak ditangkap: ${capturedPieces.white.length}\n`;
+                scoreDetails += `Hitam: ${scores.black} poin\n`;
+                scoreDetails += `  - Bidak ditangkap: ${capturedPieces.black.length}\n`;
+                scoreDetails += `Total Skor: ${scores.white + scores.black} poin`;
+                
+                showMessage(scoreDetails);
+            }
+            
+            // Event listeners untuk tombol
+            document.getElementById('undo-btn').addEventListener('click', undoMove);
+            document.getElementById('hint-btn').addEventListener('click', giveHint);
+            document.getElementById('reset-btn').addEventListener('click', resetGame);
+            document.getElementById('score-btn').addEventListener('click', showScoreDetails);
+            document.getElementById('play-again-btn').addEventListener('click', resetGame);
+            document.getElementById('new-game-btn').addEventListener('click', () => {
+                // Simpan skor sebelumnya dan mulai game baru
+                resetGame();
+            });
+            
+            // Inisialisasi game
+            initBoard();
+            
+            // Load statistik dari localStorage jika ada
+            try {
+                const savedStats = localStorage.getItem('chessStats');
+                if (savedStats) {
+                    gameStats = JSON.parse(savedStats);
+                    updateGameStats();
+                }
+            } catch (e) {
+                console.log("Gagal load statistik");
+            }
+            
+            // Simpan statistik saat window ditutup
+            window.addEventListener('beforeunload', () => {
+                try {
+                    localStorage.setItem('chessStats', JSON.stringify(gameStats));
+                } catch (e) {
+                    console.log("Gagal save statistik");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
